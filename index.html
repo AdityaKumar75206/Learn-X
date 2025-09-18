@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnX - Ultimate Learning Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        :root {
+            --primary: #3f51b5;
+            --secondary: #ff4081;
+            --accent: #4caf50;
+            --light: #f5f5f5;
+            --dark: #333;
+            --gray: #9e9e9e;
+            --premium: #ff9800;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+        }
+        
+        body {
+            background-color: #fafafa;
+            color: var(--dark);
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary), #7986cb);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 8px;
+            color: var(--secondary);
+        }
+        
+        .header-icons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .header-icon {
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        /* Content Area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 70px;
+        }
+        
+        /* Notes Tabs */
+        .notes-tabs {
+            display: flex;
+            background: white;
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 60px;
+            z-index: 90;
+        }
+        
+        .notes-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            border-radius: 8px 8px 0 0;
+            margin: 0 5px;
+        }
+        
+        .notes-tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            background-color: rgba(63, 81, 181, 0.1);
+        }
+        
+        /* Notes Content */
+        .notes-content {
+            padding: 15px;
+        }
+        
+        .note-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        
+        .note-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .note-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+        
+        .note-description {
+            color: var(--gray);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gray);
+            font-size: 12px;
+        }
+        
+        .premium-badge {
+            background: linear-gradient(45deg, var(--premium), #ff5722);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .buy-btn {
+            background: linear-gradient(45deg, var(--premium), #ff5722);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .buy-btn:hover {
+            background: linear-gradient(45deg, #e65100, #ff5722);
+        }
+        
+        /* Premium Section */
+        .premium-section {
+            background: linear-gradient(135deg, #3f51b5, #7986cb);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px;
+            text-align: center;
+        }
+        
+        .premium-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .premium-price {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .premium-features {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        
+        .premium-feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .premium-feature i {
+            margin-right: 10px;
+            color: var(--accent);
+        }
+        
+        .subscribe-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subscribe-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Footer Navigation */
+        .footer-nav {
+            display: flex;
+            background-color: white;
+            border-top: 1px solid #e0e0e0;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 420px;
+            z-index: 100;
+        }
+        
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 12px;
+            transition: color 0.3s;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .nav-item i {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary), #7986cb);
+            color: white;
+        }
+        
+        .login-logo {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .login-logo i {
+            margin-right: 15px;
+            color: var(--secondary);
+        }
+        
+        .login-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 250px;
+            justify-content: center;
+        }
+        
+        .login-btn i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Admin Panel */
+        .admin-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .admin-title {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen (Initially Visible) -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-logo">
+            <i class="fas fa-graduation-cap"></i>
+            <span>LearnX</span>
+        </div>
+        <p style="margin-bottom: 30px; text-align: center;">Ultimate Learning Platform with AI Assistance</p>
+        <button class="login-btn" onclick="loginWithGoogle()">
+            <i class="fab fa-google"></i> Continue with Google
+        </button>
+        <p style="margin-top: 30px; font-size: 14px; opacity: 0.8;">Made by Ravi</p>
+    </div>
+
+    <!-- Main App (Initially Hidden) -->
+    <div id="mainApp" style="display: none;">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>LearnX</span>
+            </div>
+            <div class="header-icons">
+                <div class="header-icon" onclick="toggleAdminPanel()">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <div class="header-icon" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content Area -->
+        <div class="content">
+            <!-- Notes Tabs -->
+            <div class="notes-tabs">
+                <div class="notes-tab active" onclick="switchTab('myNotes')">My Notes</div>
+                <div class="notes-tab" onclick="switchTab('freeNotes')">Free Notes</div>
+                <div class="notes-tab" onclick="switchTab('premiumNotes')">Premium Notes</div>
+            </div>
+            
+            <!-- Notes Content -->
+            <div class="notes-content">
+                <!-- My Notes Tab -->
+                <div id="myNotes" class="tab-content">
+                    <h2 style="margin-bottom: 15px; color: var(--primary);">My Saved Notes</h2>
+                    <div class="note-card">
+                        <div class="note-title">History Revision Notes</div>
+                        <div class="note-description">Important dates and events from modern Indian history</div>
+                        <div class="note-meta">
+                            <span>Created: 12 Jun 2023</span>
+                            <span>Subject: History</span>
+                        </div>
+                    </div>
+                    <div class="note-card">
+                        <div class="note-title">Math Formulas</div>
+                        <div class="note-description">Algebra, calculus and geometry formulas for quick revision</div>
+                        <div class="note-meta">
+                            <span>Created: 5 Jul 2023</span>
+                            <span>Subject: Mathematics</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Free Notes Tab -->
+                <div id="freeNotes" class="tab-content" style="display: none;">
+                    <h2 style="margin-bottom: 15px; color: var(--primary);">Free Notes</h2>
+                    <div class="note-card">
+                        <div class="note-title">Introduction to Polity</div>
+                        <div class="note-description">Basic concepts of Indian political system and constitution</div>
+                        <div class="note-meta">
+                            <span>Pages: 15</span>
+                            <span>Subject: Polity</span>
+                        </div>
+                    </div>
+                    <div class="note-card">
+                        <div class="note-title">Geography Basics</div>
+                        <div class="note-description">Physical geography of India and the world</div>
+                        <div class="note-meta">
+                            <span>Pages: 22</span>
+                            <span>Subject: Geography</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Premium Notes Tab -->
+                <div id="premiumNotes" class="tab-content" style="display: none;">
+                    <h2 style="margin-bottom: 15px; color: var(--primary);">Premium Notes (₹99 each)</h2>
+                    <div class="note-card">
+                        <div class="note-title">Complete Modern History</div>
+                        <div class="note-description">Detailed notes from 1857 to 1947 with practice questions</div>
+                        <div class="note-meta">
+                            <span>Pages: 45</span>
+                            <span>Subject: History</span>
+                        </div>
+                        <div class="premium-badge">Premium</div>
+                        <button class="buy-btn" onclick="buyPremiumNote('Complete Modern History')">
+                            Buy Now (₹99)
+                        </button>
+                    </div>
+                    <div class="note-card">
+                        <div class="note-title">Advanced Mathematics</div>
+                        <div class="note-description">Complete calculus, algebra and statistics for competitive exams</div>
+                        <div class="note-meta">
+                            <span>Pages: 62</span>
+                            <span>Subject: Mathematics</span>
+                        </div>
+                        <div class="premium-badge">Premium</div>
+                        <button class="buy-btn" onclick="buyPremiumNote('Advanced Mathematics')">
+                            Buy Now (₹99)
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Premium Subscription Section -->
+            <div class="premium-section">
+                <div class="premium-title">Go Premium</div>
+                <div class="premium-price">₹199/month</div>
+                
+                <div class="premium-features">
+                    <div class="premium-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Access to all premium notes</span>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>AI-powered answer evaluation</span>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Priority support</span>
+                    </div>
+                    <div class="premium-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Download resources for offline use</span>
+                    </div>
+                </div>
+                
+                <button class="subscribe-btn" onclick="subscribePremium()">
+                    Subscribe Now
+                </button>
+            </div>
+            
+            <!-- Admin Panel -->
+            <div id="adminPanel" class="admin-panel">
+                <div class="admin-title">Admin Panel</div>
+                <div class="input-group">
+                    <label class="input-label">Note Title</label>
+                    <input type="text" class="input-field" id="noteTitle" placeholder="Enter note title">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Note Description</label>
+                    <textarea class="input-field textarea" id="noteDescription" placeholder="Enter note description"></textarea>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Note Type</label>
+                    <select class="input-field" id="noteType">
+                        <option value="free">Free Note</option>
+                        <option value="premium">Premium Note</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Upload PDF</label>
+                    <input type="file" class="input-field" id="noteFile" accept=".pdf">
+                </div>
+                <button class="btn" onclick="uploadNote()">Upload Note</button>
+            </div>
+        </div>
+        
+        <!-- Footer Navigation -->
+        <div class="footer-nav">
+            <a href="#" class="nav-item active">
+                <i class="fas fa-home"></i>
+                Home
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-book-open"></i>
+                Study
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-pen-fancy"></i>
+                Answer
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-sticky-note"></i>
+                Notes
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fas fa-user"></i>
+                Profile
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDgaw3f1vjblLgdAukdB5v_2ahWfcoCy28",
+            authDomain: "learn-x-313da.firebaseapp.com",
+            databaseURL: "https://learn-x-313da-default-rtdb.firebaseio.com",
+            projectId: "learn-x-313da",
+            storageBucket: "learn-x-313da.firebasestorage.app",
+            messagingSenderId: "358221508140",
+            appId: "1:358221508140:web:cde6cfa745e88787cbab89"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+        
+        // Gemini API Key
+        const GEMINI_API_KEY = "AIzaSyDWAqwiedi_XGN-Vjh-p4L73YHhNoLo4SY";
+        
+        // Current user data
+        let currentUser = null;
+        
+        // Login with Google
+        function loginWithGoogle() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    currentUser = result.user;
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('mainApp').style.display = 'flex';
+                    checkAdminStatus();
+                })
+                .catch((error) => {
+                    console.error("Login error:", error);
+                    alert("Login failed. Please try again.");
+                });
+        }
+        
+        // Logout
+        function logout() {
+            auth.signOut()
+                .then(() => {
+                    currentUser = null;
+                    document.getElementById('loginScreen').style.display = 'flex';
+                    document.getElementById('mainApp').style.display = 'none';
+                })
+                .catch((error) => {
+                    console.error("Logout error:", error);
+                });
+        }
+        
+        // Check if user is admin
+        function checkAdminStatus() {
+            // In a real app, you would check against a list of admin UIDs
+            if (currentUser && currentUser.email === "admin@learnx.com") {
+                document.getElementById('adminPanel').style.display = 'block';
+            }
+        }
+        
+        // Switch between notes tabs
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.notes-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab and set active class
+            document.getElementById(tabName).style.display = 'block';
+            event.target.classList.add('active');
+        }
+        
+        // Buy premium note
+        function buyPremiumNote(noteTitle) {
+            const studentName = currentUser ? currentUser.displayName : "Student";
+            const studentUID = currentUser ? currentUser.uid : "N/A";
+            
+            const message = `Hello, I want to purchase Premium Notes (₹99).
+My Name: ${studentName}
+My UID: ${studentUID}
+Note: ${noteTitle}
+Payment UPI: 7520695106@ibl`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/919525058629?text=${encodedMessage}`, '_blank');
+        }
+        
+        // Subscribe to premium
+        function subscribePremium() {
+            // UPI Deep Link
+            const upiLink = "upi://pay?pa=7520695106@ibl&pn=LearnX&am=199&cu=INR";
+            
+            // Open UPI apps
+            window.location.href = upiLink;
+            
+            // After a delay, open WhatsApp for confirmation
+            setTimeout(() => {
+                const studentName = currentUser ? currentUser.displayName : "Student";
+                const studentUID = currentUser ? currentUser.uid : "N/A";
+                
+                const message = `Hello, I have purchased Premium Subscription (₹199).
+My Name: ${studentName}
+My UID: ${studentUID}
+Payment UPI: 7520695106@ibl`;
+                
+                const encodedMessage = encodeURIComponent(message);
+                window.open(`https://wa.me/919525058629?text=${encodedMessage}`, '_blank');
+            }, 3000);
+        }
+        
+        // Toggle admin panel
+        function toggleAdminPanel() {
+            const adminPanel = document.getElementById('adminPanel');
+            adminPanel.style.display = adminPanel.style.display === 'block' ? 'none' : 'block';
+        }
+        
+        // Upload note (admin function)
+        function uploadNote() {
+            const noteTitle = document.getElementById('noteTitle').value;
+            const noteDescription = document.getElementById('noteDescription').value;
+            const noteType = document.getElementById('noteType').value;
+            const noteFile = document.getElementById('noteFile').files[0];
+            
+            if (!noteTitle || !noteDescription || !noteFile) {
+                alert("Please fill all fields and select a file.");
+                return;
+            }
+            
+            // Upload file to Firebase Storage
+            const storageRef = storage.ref(`notes/${noteType}/${noteFile.name}`);
+            const uploadTask = storageRef.put(noteFile);
+            
+            uploadTask.on('state_changed',
+                (snapshot) => {
+                    // Progress monitoring
+                    const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                    console.log('Upload is ' + progress + '% done');
+                },
+                (error) => {
+                    console.error("Upload error:", error);
+                    alert("Upload failed. Please try again.");
+                },
+                () => {
+                    // Upload completed successfully
+                    uploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
+                        // Save note data to Firestore
+                        db.collection('notes').add({
+                            title: noteTitle,
+                            description: noteDescription,
+                            type: noteType,
+                            downloadURL: downloadURL,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            createdBy: currentUser.uid
+                        })
+                        .then(() => {
+                            alert("Note uploaded successfully!");
+                            document.getElementById('noteTitle').value = '';
+                            document.getElementById('noteDescription').value = '';
+                            document.getElementById('noteFile').value = '';
+                        })
+                        .catch((error) => {
+                            console.error("Error saving note:", error);
+                            alert("Error saving note details.");
+                        });
+                    });
+                }
+            );
+        }
+        
+        // Initialize app
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                checkAdminStatus();
+            } else {
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('mainApp').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
